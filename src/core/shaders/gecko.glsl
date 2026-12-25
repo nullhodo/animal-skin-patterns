@@ -33,6 +33,19 @@ Granule findGranule(vec2 q) {
   return granule;
 }
 
+#ifdef IS_REACTION
+// 体を横切る帯の濃さ
+float bandAmount(vec2 p) {
+  return reactionBand(p);
+}
+
+// 黒い斑点の内側で正になる値
+float spotField(vec2 p, float band) {
+  float level = readReaction(p).y - mix(0.27, 0.07, uSpotSize);
+  debugDistance = abs(level) * 0.08;
+  return level * 2.5;
+}
+#else
 // 体を横切る帯の濃さ
 float bandAmount(vec2 p) {
   float bend = (noise3(p * 1.7, 411).x - 0.5) * 0.3 + (noise3(p * 6.0, 412).x - 0.5) * 0.09;
@@ -62,6 +75,7 @@ float spotField(vec2 p, float band) {
   debugDistance = abs(field - 0.5) * 0.05;
   return field - 0.5;
 }
+#endif
 
 // レオパ (ヒョウモントカゲモドキ)。色は鱗の粒ごとに決める
 vec3 shadeGecko(vec2 p, vec2 screen) {

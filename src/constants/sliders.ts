@@ -1,4 +1,9 @@
-import type { AnimalType, NumericParamKey } from "../types/sketch";
+import type {
+  AnimalType,
+  NumericParamKey,
+  PatternMethod,
+  SketchParameters,
+} from "../types/sketch";
 
 type SliderGroup = "overall" | "shape" | "surface";
 
@@ -7,6 +12,8 @@ interface SliderSpec {
   group: SliderGroup;
   /** 効果がある動物。省略するとすべて */
   animals?: readonly AnimalType[];
+  /** 効果がある作り方。省略すると両方 */
+  method?: PatternMethod;
   label: string;
   tooltip: string;
   min: number;
@@ -71,6 +78,7 @@ export const SLIDERS: readonly SliderSpec[] = [
   },
   {
     key: "motionSpeed",
+    method: "direct",
     group: "overall",
     label: "ゆらぎの速さ",
     tooltip: "模様がゆっくり形を変える速さ。0で静止する",
@@ -78,6 +86,19 @@ export const SLIDERS: readonly SliderSpec[] = [
     max: 2,
     step: 0.05,
     initial: 0.4,
+    isRandomTarget: false,
+    format: toFixed2,
+  },
+  {
+    key: "growthSpeed",
+    group: "overall",
+    method: "reaction",
+    label: "育つ速さ",
+    tooltip: "模様が育つ速さ。0で途中の状態のまま止まる",
+    min: 0,
+    max: 3,
+    step: 0.05,
+    initial: 1,
     isRandomTarget: false,
     format: toFixed2,
   },
@@ -391,9 +412,14 @@ export const SLIDER_GROUPS: readonly {
   { group: "surface", label: "質感" },
 ];
 
-/** 指定した動物で効果があるスライダーだけを返す */
-export function getActiveSliders(animalType: AnimalType): SliderSpec[] {
+/** 指定した動物と作り方で効果があるスライダーだけを返す */
+export function getActiveSliders({
+  animalType,
+  patternMethod,
+}: Pick<SketchParameters, "animalType" | "patternMethod">): SliderSpec[] {
   return SLIDERS.filter(
-    ({ animals }) => !animals || animals.includes(animalType),
+    ({ animals, method }) =>
+      (!animals || animals.includes(animalType)) &&
+      (!method || method === patternMethod),
   );
 }

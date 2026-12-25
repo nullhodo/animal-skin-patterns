@@ -7,11 +7,8 @@ void main() {
   float s = sin(angle);
   vec2 p = mat2(c, -s, s, c) * screen / uPatternScale;
 
-  vec3 color;
-  if (uAnimal == 0) color = shadeZebra(p, screen);
-  else if (uAnimal == 1) color = shadeCrocodile(p, screen);
-  else if (uAnimal == 2) color = shadeLeopard(p, screen);
-  else color = shadeGecko(p, screen);
+  // 動物ごとの関数。組み立てるときに置き換わる
+  vec3 color = SHADE_ANIMAL(p, screen);
 
   ivec2 grainCell = ivec2(floor(screen * 1080.0));
   color += (hash3(grainCell, 991).x - 0.5) * uGrainIntensity * 0.4;

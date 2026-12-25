@@ -44,6 +44,7 @@ export function useConfigIO(
         canvasSize: sketch.getCanvasSize(),
         paletteTitle: store.get(palettesAtom)[paletteIndex]?.title ?? "",
         timeSeconds: sketch.timeSeconds,
+        growthSteps: sketch.growthSteps,
         parameters,
         randomTargets: store.get(randomTargetsAtom),
       });
@@ -97,7 +98,7 @@ export function useConfigIO(
         return;
       }
       commit(result.parameters, true);
-      sketchRef.current?.setTimeSeconds(result.timeSeconds);
+      sketchRef.current?.restoreProgress(result);
       store.set(randomTargetsAtom, result.randomTargets);
       toast(`${file.name} を読み込みました`);
     },

@@ -20,7 +20,7 @@ const GROUP_ICONS = {
 /** 今の動物で効果があるスライダーを、分類ごとに並べる */
 export const ParameterSections: React.FC<Props> = ({ controller }) => {
   const parameters = useAtomValue(sketchParametersAtom);
-  const sliders = getActiveSliders(parameters.animalType);
+  const sliders = getActiveSliders(parameters);
 
   return SLIDER_GROUPS.map(({ group, label: groupLabel }) => {
     const Icon = GROUP_ICONS[group];

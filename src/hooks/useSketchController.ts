@@ -18,6 +18,8 @@ export interface SketchController
     ConfigIO,
     Recording {
   toggleDebug: () => void;
+  /** 反応拡散の模様を最初から育て直す */
+  restartGrowth: () => void;
 }
 
 /** スケッチと状態をつなぎ、画面からできる操作をまとめて返す */
@@ -61,6 +63,7 @@ export function useSketchController(
     ...editing,
     ...configIO,
     ...recording,
+    restartGrowth: () => sketchRef.current?.restartGrowth(),
     toggleDebug: () => store.set(isDebugModeAtom, (isDebug) => !isDebug),
   };
 }

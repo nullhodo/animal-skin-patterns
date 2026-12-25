@@ -61,6 +61,61 @@ float wrinkleHeight(vec2 p) {
   return smoothstep(0.0, 0.3, crease) + pore * 0.6;
 }
 
+// 細かいしわの傾きを、高さの差から求める
+vec2 wrinkleSlopeAt(vec2 p, float height) {
+  const float stepSize = 0.0016;
+  return vec2(
+    wrinkleHeight(p + vec2(stepSize, 0.0)) - height,
+    wrinkleHeight(p + vec2(0.0, stepSize)) - height
+  ) / stepSize;
+}
+
+#ifdef IS_REACTION
+// 反応拡散のわに革。色素の斑点が材料を使うので、材料は斑点の間で山になる。
+// その稜線を溝、稜線に囲まれた谷を鱗とみなす
+vec3 shadeCrocodile(vec2 p, vec2 screen) {
+  vec2 q = p + (noise3(p * 17.0, 222).xy - 0.5) * 0.01 * uScaleIrregularity;
+  ReactionSurface reaction = readReactionSurface(q);
+  float belly = reactionBelly(p);
+  float size = mix(0.12 / reactionFlankFineness(), 0.12, belly);
+
+  // 山が最も鋭く曲がる向きと、その曲がり具合
+  vec3 curve = reaction.curvature;
+  float middle = 0.5 * (curve.x + curve.z);
+  float spread = length(vec2(0.5 * (curve.x - curve.z), curve.y));
+  float sharpness = middle - spread;
+  // 2通りの式のうち、長さが0に近づかないほうを使う
+  vec2 across = curve.x < curve.z
+    ? vec2(sharpness - curve.z, curve.y)
+    : vec2(curve.y, sharpness - curve.x);
+  across /= max(length(across), 1e-6);
+  float climb = dot(reaction.slope, across);
+  // 傾きが0になる稜線までの距離
+  float depth = sharpness < 0.0 ? abs(climb / sharpness) / size : 1.0;
+  // 山がなだらかな場所の溝は浅くする
+  float ridge = smoothstep(0.5, 3.0, -sharpness * size * size);
+  depth = min(mix(1.0, depth, ridge), 1.0);
+  vec2 inward = climb > 0.0 ? -across : across;
+
+  float groove = mix(0.012, 0.11, uGrooveWidth);
+  float mask = smoothstep(groove * 0.25, groove, depth);
+  float dome = exp(-max(depth - groove * 0.6, 0.0) / 0.12);
+  vec2 slope = inward * dome * mask * 1.7;
+
+  float height = wrinkleHeight(p);
+  slope += wrinkleSlopeAt(p, height) * uWrinkleStrength * 0.006 * mask;
+
+  float areaTone = fractalNoise(p * 3.0, 241).x - 0.5;
+  float cellTone = noise3(p / size, 242).x - 0.5;
+  vec3 scaleColor = mix(uAccentColor, uPatternColor, belly);
+  scaleColor *= 1.0 + (cellTone * 0.5 + areaTone * 0.8) * uToneVariation;
+  scaleColor *= mix(0.62, 1.12, smoothstep(0.0, 0.34, depth));
+  scaleColor *= 1.0 - uWrinkleStrength * 0.3 * smoothstep(0.6, 0.0, height);
+  vec3 color = mix(uBackgroundColor * 0.75, scaleColor, mask);
+  debugDistance = depth * size;
+  return applyLight(color, slope, screen, mix(0.1, 1.0, mask));
+}
+#else
 // わに革。大小2種類の格子点を1つのボロノイ図にまとめ、鱗の形を作る
 vec3 shadeCrocodile(vec2 p, vec2 screen) {
   vec2 q = p + (noise3(p * 2.1, 221).xy - 0.5) * 0.16 * uScaleIrregularity;
@@ -121,14 +176,8 @@ vec3 shadeCrocodile(vec2 p, vec2 screen) {
   float dome = exp(-max(depth - groove * 0.6, 0.0) / bevel);
   vec2 slope = inward * dome * mask * 1.7;
 
-  // しわは、高さの差から傾きを求める
-  const float stepSize = 0.0016;
   float height = wrinkleHeight(q);
-  vec2 wrinkleSlope = vec2(
-    wrinkleHeight(q + vec2(stepSize, 0.0)) - height,
-    wrinkleHeight(q + vec2(0.0, stepSize)) - height
-  ) / stepSize;
-  slope += wrinkleSlope * uWrinkleStrength * 0.006 * mask;
+  slope += wrinkleSlopeAt(q, height) * uWrinkleStrength * 0.006 * mask;
 
   // 鱗の下寄りにある、感覚器の小さなくぼみ
   vec2 pitCenter = search.nearest + vec2((search.random.x - 0.5) * 0.25, -0.27) * search.size;
@@ -148,3 +197,4 @@ vec3 shadeCrocodile(vec2 p, vec2 screen) {
   debugDistance = edge;
   return applyLight(color, slope, screen, mix(0.1, 1.0, mask) * (1.0 - pit));
 }
+#endif

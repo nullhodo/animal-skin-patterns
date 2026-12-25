@@ -7,11 +7,9 @@ vec3 stripeFlow(vec2 q) {
   return vec3(flow, slope);
 }
 
-// シマウマ。向きと位相の違う短い波を重ね、二股に分かれる縞を作る (phasor noise)
-vec3 shadeZebra(vec2 p, vec2 screen) {
-  Fur fur = computeFur(screen);
-  vec2 q = (p + fur.offset * 0.5) * 7.0;
-
+#ifndef IS_REACTION
+// 向きと位相の違う短い波を重ね、二股に分かれる縞を作る (phasor noise)
+float phasorStripe(vec2 q) {
   const float cellSize = 1.7;
   vec2 g = q / cellSize;
   ivec2 base = ivec2(floor(g));
@@ -40,9 +38,24 @@ vec3 shadeZebra(vec2 p, vec2 screen) {
       totalWeight += weight;
     }
   }
+  return wave.x / (length(wave) + 0.1 * totalWeight);
+}
+#endif
 
-  float strength = length(wave);
-  float stripe = wave.x / (strength + 0.1 * totalWeight);
+// シマウマ。縞の真ん中で1、縞と縞の真ん中で-1になる値から色を決める
+vec3 shadeZebra(vec2 p, vec2 screen) {
+  Fur fur = computeFur(screen);
+  vec2 furred = p + fur.offset * 0.5;
+  vec2 q = furred * 7.0;
+  float stripe;
+  float reach = 1.0;
+#ifdef IS_REACTION
+  vec4 state = readReaction(furred);
+  stripe = clamp((state.y - 0.19) / 0.15, -1.0, 1.0);
+  reach = reactionReach(state);
+#else
+  stripe = phasorStripe(q);
+#endif
   // 太さを場所ごとに変え、先細りの縞にする
   float widthNoise = noise3(q * vec2(0.45, 0.22) + 9.1, 121).x - 0.5;
   float threshold = cos(3.14159265 * clamp(uStripeWidth + widthNoise * 0.3, 0.05, 0.95));
@@ -53,7 +66,7 @@ vec3 shadeZebra(vec2 p, vec2 screen) {
   // 黒い縞の真ん中どうしの間に、薄い縞を通す
   float shadow = smoothstep(-0.55, -0.86, stripe);
   shadow *= smoothstep(0.3, 0.6, noise3(q * vec2(0.5, 0.2), 141).x);
-  coat = mix(coat, uAccentColor, shadow * uShadowStripe);
+  coat = mix(coat, uAccentColor, shadow * uShadowStripe * reach);
   // 縞の根元に近い毛は、少し色が移る
   coat = mix(coat, uAccentColor, smoothstep(-0.5, 0.1, stripe - threshold) * 0.22);
 

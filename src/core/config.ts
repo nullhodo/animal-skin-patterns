@@ -3,6 +3,7 @@ import {
   DEFAULT_PARAMETERS,
   DEFAULT_RANDOM_TARGETS,
   MIN_EXPORT_DIMENSION,
+  PATTERN_METHODS,
   SKETCH_TITLE,
 } from "../constants/parameters";
 import { SLIDERS } from "../constants/sliders";
@@ -15,6 +16,7 @@ import type {
 } from "../types/sketch";
 import { getFormattedDate } from "../utils/date";
 import { clamp } from "../utils/math";
+import { REACTION_RECIPES } from "./reactionGrowth";
 
 interface Size {
   width: number;
@@ -58,6 +60,7 @@ type ParsedConfig =
       ok: true;
       parameters: SketchParameters;
       timeSeconds: number;
+      growthSteps: number;
       randomTargets: RandomTargets;
     }
   | { ok: false; error: string };
@@ -123,6 +126,10 @@ export function parseConfigFile(jsonText: string): ParsedConfig {
     );
   }
 
+  for (const { type } of PATTERN_METHODS) {
+    if (source.patternMethod === type) parameters.patternMethod = type;
+  }
+
   const randomTargets = { ...DEFAULT_RANDOM_TARGETS };
   if (isRecord(data.randomTargets)) {
     for (const key of Object.keys(randomTargets) as RandomTargetKey[]) {
@@ -131,13 +138,18 @@ export function parseConfigFile(jsonText: string): ParsedConfig {
     }
   }
 
-  const { timeSeconds } = data;
+  const { timeSeconds, growthSteps } = data;
+  const { matureSteps } = REACTION_RECIPES[parameters.animalType];
   return {
     ok: true,
     parameters,
     timeSeconds:
       typeof timeSeconds === "number" && Number.isFinite(timeSeconds)
         ? timeSeconds
+        : 0,
+    growthSteps:
+      typeof growthSteps === "number" && Number.isFinite(growthSteps)
+        ? clamp(growthSteps, 0, matureSteps)
         : 0,
     randomTargets,
   };

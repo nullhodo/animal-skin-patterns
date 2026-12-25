@@ -1,14 +1,25 @@
 import type p5 from "p5";
-import { ANIMALS } from "../constants/parameters";
 import { SLIDERS } from "../constants/sliders";
-import type { NumericParamKey, SketchParameters } from "../types/sketch";
+import type {
+  AnimalType,
+  PatternMethod,
+  SketchParameters,
+} from "../types/sketch";
 import { hexToRgb } from "../utils/color";
+import { REACTION_RECIPES } from "./reactionGrowth";
+import {
+  REACTION_GRID_SIZE,
+  type StateBuffer,
+} from "./reactionSimulation";
 import commonSource from "./shaders/common.glsl?raw";
 import crocodileSource from "./shaders/crocodile.glsl?raw";
 import geckoSource from "./shaders/gecko.glsl?raw";
 import leopardSource from "./shaders/leopard.glsl?raw";
 import mainSource from "./shaders/main.glsl?raw";
+import reactionFieldSource from "./shaders/reactionField.glsl?raw";
+import reactionViewSource from "./shaders/reactionView.glsl?raw";
 import zebraSource from "./shaders/zebra.glsl?raw";
+import { toUniformName } from "./uniformName";
 
 const VERTEX_SOURCE = `#version 300 es
 in vec3 aPosition;
@@ -17,18 +28,37 @@ void main() {
 }
 `;
 
-const FRAGMENT_SOURCE = [
-  commonSource,
-  zebraSource,
-  crocodileSource,
-  leopardSource,
-  geckoSource,
-  mainSource,
-].join("\n");
+const ANIMAL_SOURCES: Record<
+  AnimalType,
+  { source: string; functionName: string }
+> = {
+  zebra: { source: zebraSource, functionName: "shadeZebra" },
+  crocodile: { source: crocodileSource, functionName: "shadeCrocodile" },
+  leopard: { source: leopardSource, functionName: "shadeLeopard" },
+  gecko: { source: geckoSource, functionName: "shadeGecko" },
+};
 
-/** スライダーのキーを、シェーダー側のuniform名に変える */
-const toUniformName = (key: NumericParamKey) =>
-  `u${key[0].toUpperCase()}${key.slice(1)}`;
+/**
+ * 動物と作り方に合わせて、必要な部分だけのシェーダーを組み立てる。
+ * 1つにまとめると、Windowsではコンパイルに10秒以上かかる
+ */
+function buildFragmentSource(
+  animalType: AnimalType,
+  patternMethod: PatternMethod,
+): string {
+  const { source, functionName } = ANIMAL_SOURCES[animalType];
+  const reactionSources =
+    patternMethod === "reaction"
+      ? ["#define IS_REACTION", reactionFieldSource, reactionViewSource]
+      : [];
+  return [
+    commonSource,
+    ...reactionSources,
+    source,
+    `#define SHADE_ANIMAL ${functionName}`,
+    mainSource,
+  ].join("\n");
+}
 
 const SLIDER_UNIFORMS = SLIDERS.map(({ key }) => ({
   key,
@@ -46,11 +76,19 @@ interface SkinFrame {
   pixelWidth: number;
   pixelHeight: number;
   isDebug: boolean;
+  /** 反応拡散の状態。直接計算するときは null */
+  reactionState: StateBuffer | null;
 }
 
-/** 4種類の模様を描くシェーダーを作る */
-export function createSkinShader(p: p5): p5.Shader {
-  return p.createShader(VERTEX_SOURCE, FRAGMENT_SOURCE);
+/** 指定した動物と作り方の模様を描くシェーダーを作る */
+export function createSkinShader(
+  p: p5,
+  { animalType, patternMethod }: SketchParameters,
+): p5.Shader {
+  return p.createShader(
+    VERTEX_SOURCE,
+    buildFragmentSource(animalType, patternMethod),
+  );
 }
 
 /** 画面全体に模様を描く。結果は引数だけで決まる */
@@ -70,10 +108,17 @@ export function renderSkin(
   ]);
   skinShader.setUniform("uTime", frame.timeSeconds);
   skinShader.setUniform("uSeed", parameters.randomSeedValue);
-  skinShader.setUniform(
-    "uAnimal",
-    ANIMALS.findIndex(({ type }) => type === parameters.animalType),
-  );
+  if (frame.reactionState) {
+    skinShader.setUniform("uGridSize", REACTION_GRID_SIZE);
+    skinShader.setUniform(
+      "uCellsPerUnit",
+      REACTION_RECIPES[parameters.animalType].cellsPerUnit,
+    );
+    skinShader.setUniform(
+      "uReactionState",
+      frame.reactionState as unknown as p5.Graphics,
+    );
+  }
   skinShader.setUniform("uDebug", frame.isDebug ? 1 : 0);
   skinShader.setUniform(
     "uBackgroundColor",

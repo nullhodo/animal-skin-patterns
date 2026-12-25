@@ -23,6 +23,7 @@ import type {
   AnimalType,
   ColorRole,
   NumericParamKey,
+  PatternMethod,
   SketchParameters,
 } from "../types/sketch";
 import { type RandomSource, createSeededRandom } from "../utils/random";
@@ -35,6 +36,7 @@ export interface ParameterEditing {
   commit: (next: SketchParameters, recordUndo: boolean) => void;
   setNumber: (key: NumericParamKey, value: number) => void;
   selectAnimal: (animalType: AnimalType) => void;
+  selectMethod: (patternMethod: PatternMethod) => void;
   setColor: (role: ColorRole, hex: string) => void;
   applyPalette: (paletteIndex: number, backgroundHex?: string) => void;
   pickRandomPalette: () => void;
@@ -117,6 +119,14 @@ export function useParameterEditing(
     (animalType) => {
       if (animalType === parametersRef.current.animalType) return;
       commit({ ...parametersRef.current, animalType }, true);
+    },
+    [commit, parametersRef],
+  );
+
+  const selectMethod = useCallback<ParameterEditing["selectMethod"]>(
+    (patternMethod) => {
+      if (patternMethod === parametersRef.current.patternMethod) return;
+      commit({ ...parametersRef.current, patternMethod }, true);
     },
     [commit, parametersRef],
   );
@@ -259,6 +269,7 @@ export function useParameterEditing(
     commit,
     setNumber,
     selectAnimal,
+    selectMethod,
     setColor,
     applyPalette,
     pickRandomPalette,

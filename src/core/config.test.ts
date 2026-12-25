@@ -41,6 +41,7 @@ describe("parseConfigFile", () => {
   it("保存して読み込むと、同じ状態に戻る", () => {
     const parameters = structuredClone(DEFAULT_PARAMETERS);
     parameters.animalType = "gecko";
+    parameters.patternMethod = "reaction";
     parameters.spotSize = 0.72;
     parameters.randomSeedValue = 98765;
     parameters.colors.gecko.pattern = "#123456";
@@ -50,6 +51,7 @@ describe("parseConfigFile", () => {
       canvasSize: { width: 800, height: 800 },
       paletteTitle: "レオパ",
       timeSeconds: 12.34,
+      growthSteps: 2500,
       parameters,
       randomTargets,
     });
@@ -57,6 +59,7 @@ describe("parseConfigFile", () => {
       ok: true,
       parameters,
       timeSeconds: 12.34,
+      growthSteps: 2500,
       randomTargets,
     });
   });
@@ -64,8 +67,10 @@ describe("parseConfigFile", () => {
   it("足りない項目や不正な値は初期値で補う", () => {
     const result = parseConfigFile(
       JSON.stringify({
+        growthSteps: -5,
         parameters: {
           animalType: "cat",
+          patternMethod: "magic",
           patternScale: 999,
           stripeWidth: "wide",
           colors: { zebra: { pattern: "red" } },
@@ -76,6 +81,7 @@ describe("parseConfigFile", () => {
       ok: true,
       parameters: { ...DEFAULT_PARAMETERS, patternScale: 2.5 },
       timeSeconds: 0,
+      growthSteps: 0,
       randomTargets: DEFAULT_RANDOM_TARGETS,
     });
   });

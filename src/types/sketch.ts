@@ -15,6 +15,9 @@ export interface ColorPalette {
 
 export type AnimalType = "zebra" | "crocodile" | "leopard" | "gecko";
 
+/** 模様の作り方。direct は座標からの直接計算、reaction は反応拡散 */
+export type PatternMethod = "direct" | "reaction";
+
 export type ColorRole = "background" | "pattern" | "accent";
 
 /** 動物1種類分の配色 */
@@ -32,6 +35,7 @@ export interface NumericParameters {
   patternAngle: number;
   toneVariation: number;
   motionSpeed: number;
+  growthSpeed: number;
   // シマウマ
   stripeWidth: number;
   stripeCurve: number;
@@ -68,6 +72,7 @@ export type NumericParamKey = keyof NumericParameters;
 /** JSONに保存し、元に戻す・やり直すの対象になる全パラメータ */
 export interface SketchParameters extends NumericParameters {
   animalType: AnimalType;
+  patternMethod: PatternMethod;
   colors: Record<AnimalType, AnimalColors>;
   randomSeedValue: number;
 }
@@ -87,6 +92,8 @@ export interface SketchConfigFile {
   paletteTitle: string;
   /** 模様のゆらぎの位相 (秒) */
   timeSeconds: number;
+  /** 反応拡散を進めたステップ数 */
+  growthSteps: number;
   parameters: SketchParameters;
   randomTargets: RandomTargets;
 }

@@ -32,7 +32,7 @@ export function randomizeParameters(
     next.animalType = others[Math.floor(random() * others.length)].type;
   }
 
-  for (const slider of getActiveSliders(next.animalType)) {
+  for (const slider of getActiveSliders(next)) {
     if (!targets[slider.key]) continue;
     const [min, max] = slider.randomRange ?? [slider.min, slider.max];
     const stepCount = Math.round((max - min) / slider.step);

@@ -6,6 +6,7 @@ import {
   DEFAULT_RANDOM_TARGETS,
 } from "../constants/parameters";
 import { SLIDERS, getActiveSliders } from "../constants/sliders";
+import type { SketchParameters } from "../types/sketch";
 import { createSeededRandom } from "../utils/random";
 import { randomizeParameters } from "./randomizer";
 
@@ -14,7 +15,7 @@ describe("randomizeParameters", () => {
     const random = createSeededRandom(7);
     for (const { type } of ANIMALS) {
       const base = { ...DEFAULT_PARAMETERS, animalType: type };
-      const active = new Set(getActiveSliders(type).map(({ key }) => key));
+      const active = new Set(getActiveSliders(base).map(({ key }) => key));
       for (let trial = 0; trial < 50; trial++) {
         const next = randomizeParameters(
           base,
@@ -32,6 +33,17 @@ describe("randomizeParameters", () => {
         }
       }
     }
+  });
+
+  it("もう一方の作り方だけで使う項目は変わらない", () => {
+    const base: SketchParameters = {
+      ...DEFAULT_PARAMETERS,
+      patternMethod: "reaction",
+    };
+    const targets = { ...DEFAULT_RANDOM_TARGETS, motionSpeed: true };
+    const next = randomizeParameters(base, targets, PALETTES);
+    expect(next.motionSpeed).toBe(base.motionSpeed);
+    expect(next.patternMethod).toBe("reaction");
   });
 
   it("同じ乱数シードなら、同じ結果になる", () => {

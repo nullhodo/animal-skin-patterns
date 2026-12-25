@@ -3,6 +3,7 @@ import type {
   ColorRole,
   NumericParamKey,
   NumericParameters,
+  PatternMethod,
   RandomTargets,
   SketchParameters,
 } from "../types/sketch";
@@ -60,6 +61,24 @@ export const ANIMALS: readonly AnimalDefinition[] = [
   },
 ];
 
+/** 作り方の一覧 */
+export const PATTERN_METHODS: readonly {
+  type: PatternMethod;
+  label: string;
+  tooltip: string;
+}[] = [
+  {
+    type: "direct",
+    label: "数式",
+    tooltip: "座標から直接計算する",
+  },
+  {
+    type: "reaction",
+    label: "反応拡散",
+    tooltip: "2種類の物質の反応と広がりから模様を育てる",
+  },
+];
+
 /** 指定した番号のパレットを、並び順のまま地色・模様・差し色に割り当てる */
 const naturalColors = (paletteIndex: number) => {
   const [background, pattern, accent] = PALETTES[paletteIndex].colors;
@@ -76,6 +95,7 @@ export const DEFAULT_PARAMETERS: SketchParameters = {
     SLIDERS.map(({ key, initial }) => [key, initial]),
   ) as Record<NumericParamKey, number> as NumericParameters),
   animalType: "zebra",
+  patternMethod: "direct",
   colors: {
     zebra: naturalColors(0),
     crocodile: naturalColors(1),

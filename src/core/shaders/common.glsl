@@ -39,7 +39,7 @@ uniform float uGlossiness;
 uniform float uLightAngle;
 uniform float uGrainIntensity;
 
-out vec4 outColor;
+layout(location = 0) out vec4 outColor;
 
 const float TAU = 6.28318530718;
 

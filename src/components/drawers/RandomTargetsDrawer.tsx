@@ -8,7 +8,10 @@ import {
   randomTargetsAtom,
   sketchParametersAtom,
 } from "../../state/sketchStore";
-import type { AnimalType, RandomTargetKey } from "../../types/sketch";
+import type {
+  RandomTargetKey,
+  SketchParameters,
+} from "../../types/sketch";
 import { buttonSecondary } from "../ui/Section";
 
 interface TargetGroup {
@@ -17,8 +20,10 @@ interface TargetGroup {
 }
 
 /** 操作パネルと同じ分類・並び順で、ランダム対象の一覧を作る */
-const buildTargetGroups = (animalType: AnimalType): TargetGroup[] => {
-  const sliders = getActiveSliders(animalType);
+const buildTargetGroups = (
+  parameters: SketchParameters,
+): TargetGroup[] => {
+  const sliders = getActiveSliders(parameters);
   return [
     { label: "動物", items: [{ key: "animalType", label: "動物の種類" }] },
     { label: "配色", items: [{ key: "paletteColors", label: "配色" }] },
@@ -33,8 +38,8 @@ const buildTargetGroups = (animalType: AnimalType): TargetGroup[] => {
 export const RandomTargetsDrawer: React.FC = () => {
   const [isOpen, setIsOpen] = useAtom(isRandomTargetsDrawerOpenAtom);
   const [targets, setTargets] = useAtom(randomTargetsAtom);
-  const { animalType } = useAtomValue(sketchParametersAtom);
-  const groups = buildTargetGroups(animalType);
+  const parameters = useAtomValue(sketchParametersAtom);
+  const groups = buildTargetGroups(parameters);
 
   /** 表示している対象を、まとめて切り替える */
   const setAll = (isEnabled: boolean) =>

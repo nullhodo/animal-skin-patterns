@@ -6,6 +6,23 @@ vec2 rosettePoint(ivec2 cell, out vec3 random) {
   return vec2(cell) + 0.5 + vec2(stagger, 0.0) + jitter + sway(random, 0.05);
 }
 
+#ifdef IS_REACTION
+// 反応拡散のヒョウ。1段目の領域の縁に、2段目の色素が輪を作る
+vec3 shadeLeopard(vec2 p, vec2 screen) {
+  Fur fur = computeFur(screen);
+  vec4 state = readReaction(p + fur.offset * 0.4);
+  float threshold = mix(0.24, 0.04, uRosetteThickness);
+  float mask = smoothstep(threshold - 0.035, threshold + 0.035, state.w);
+  float inside = smoothstep(0.2, 0.13, state.y) * reactionReach(state);
+
+  float tone = fractalNoise(p * 1.6, 331).x - 0.5;
+  vec3 coat = uBackgroundColor * (1.0 + tone * uToneVariation * 0.7);
+  coat = mix(coat, uAccentColor * (1.0 + tone * uToneVariation * 0.4), inside * 0.85);
+  vec3 spotColor = uPatternColor * (1.0 + tone * uToneVariation * 0.5);
+  debugDistance = abs(state.y - 0.18) * 0.1;
+  return applyFur(mix(coat, spotColor, mask), fur);
+}
+#else
 // ヒョウ。ボロノイ図の領域を縮めて輪にし、数か所で切る
 vec3 shadeLeopard(vec2 p, vec2 screen) {
   Fur fur = computeFur(screen);
@@ -89,3 +106,4 @@ vec3 shadeLeopard(vec2 p, vec2 screen) {
   debugDistance = edge * 0.17;
   return applyFur(mix(coat, spotColor, mask), fur);
 }
+#endif
