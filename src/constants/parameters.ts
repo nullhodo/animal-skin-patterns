@@ -95,7 +95,12 @@ export const DEFAULT_PARAMETERS: SketchParameters = {
     SLIDERS.map(({ key, initial }) => [key, initial]),
   ) as Record<NumericParamKey, number> as NumericParameters),
   animalType: "zebra",
-  patternMethod: "direct",
+  patternMethods: {
+    zebra: "reaction",
+    crocodile: "direct",
+    leopard: "reaction",
+    gecko: "reaction",
+  },
   colors: {
     zebra: naturalColors(0),
     crocodile: naturalColors(1),

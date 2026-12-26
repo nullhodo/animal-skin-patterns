@@ -99,7 +99,9 @@ export class SkinSketch {
         : Math.min(p.deltaTime, MAX_FRAME_MS);
       this.callbacks.onBeforeRender(elapsedMs);
       const parameters = this.callbacks.getParameters();
-      if (parameters.patternMethod === "reaction") {
+      if (
+        parameters.patternMethods[parameters.animalType] === "reaction"
+      ) {
         this.growth.advance(parameters, elapsedMs);
       } else {
         this.patternTime += (elapsedMs / 1000) * parameters.motionSpeed;
@@ -125,7 +127,8 @@ export class SkinSketch {
   /** 今の時刻とパラメータで1枚描く */
   private render(isDebug = this.callbacks.isDebug()): void {
     const parameters = this.callbacks.getParameters();
-    const { animalType, patternMethod } = parameters;
+    const { animalType, patternMethods } = parameters;
+    const patternMethod = patternMethods[animalType];
     const shaderKey = `${animalType}/${patternMethod}`;
     let skinShader = this.skinShaders.get(shaderKey);
     if (!skinShader) {

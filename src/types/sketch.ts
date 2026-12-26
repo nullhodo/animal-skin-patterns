@@ -72,7 +72,7 @@ export type NumericParamKey = keyof NumericParameters;
 /** JSONに保存し、元に戻す・やり直すの対象になる全パラメータ */
 export interface SketchParameters extends NumericParameters {
   animalType: AnimalType;
-  patternMethod: PatternMethod;
+  patternMethods: Record<AnimalType, PatternMethod>;
   colors: Record<AnimalType, AnimalColors>;
   randomSeedValue: number;
 }

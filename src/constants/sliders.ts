@@ -412,14 +412,14 @@ export const SLIDER_GROUPS: readonly {
   { group: "surface", label: "質感" },
 ];
 
-/** 指定した動物と作り方で効果があるスライダーだけを返す */
+/** 今の動物と作り方で効果があるスライダーだけを返す */
 export function getActiveSliders({
   animalType,
-  patternMethod,
-}: Pick<SketchParameters, "animalType" | "patternMethod">): SliderSpec[] {
+  patternMethods,
+}: Pick<SketchParameters, "animalType" | "patternMethods">): SliderSpec[] {
   return SLIDERS.filter(
     ({ animals, method }) =>
       (!animals || animals.includes(animalType)) &&
-      (!method || method === patternMethod),
+      (!method || method === patternMethods[animalType]),
   );
 }

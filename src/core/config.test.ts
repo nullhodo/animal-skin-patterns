@@ -41,7 +41,7 @@ describe("parseConfigFile", () => {
   it("保存して読み込むと、同じ状態に戻る", () => {
     const parameters = structuredClone(DEFAULT_PARAMETERS);
     parameters.animalType = "gecko";
-    parameters.patternMethod = "reaction";
+    parameters.patternMethods.gecko = "direct";
     parameters.spotSize = 0.72;
     parameters.randomSeedValue = 98765;
     parameters.colors.gecko.pattern = "#123456";
@@ -70,7 +70,7 @@ describe("parseConfigFile", () => {
         growthSteps: -5,
         parameters: {
           animalType: "cat",
-          patternMethod: "magic",
+          patternMethods: { zebra: "magic" },
           patternScale: 999,
           stripeWidth: "wide",
           colors: { zebra: { pattern: "red" } },
@@ -84,6 +84,20 @@ describe("parseConfigFile", () => {
       growthSteps: 0,
       randomTargets: DEFAULT_RANDOM_TARGETS,
     });
+  });
+
+  it("動物ごとの作り方がない古いファイルは、当時の作り方で読む", () => {
+    const readMethods = (parameters: object) => {
+      const result = parseConfigFile(JSON.stringify({ parameters }));
+      return (
+        result.ok &&
+        new Set(Object.values(result.parameters.patternMethods))
+      );
+    };
+    expect(readMethods({})).toEqual(new Set(["direct"]));
+    expect(readMethods({ patternMethod: "reaction" })).toEqual(
+      new Set(["reaction"]),
+    );
   });
 
   it("関係のないファイルはエラーにする", () => {

@@ -12,7 +12,10 @@ interface Props {
 
 /** 動物と、模様の作り方を切り替えるタブ */
 export const AnimalSection: React.FC<Props> = ({ controller }) => {
-  const { animalType, patternMethod } = useAtomValue(sketchParametersAtom);
+  const { animalType, patternMethods } = useAtomValue(
+    sketchParametersAtom,
+  );
+  const patternMethod = patternMethods[animalType];
 
   return (
     <Section

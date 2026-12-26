@@ -38,12 +38,12 @@ describe("randomizeParameters", () => {
   it("もう一方の作り方だけで使う項目は変わらない", () => {
     const base: SketchParameters = {
       ...DEFAULT_PARAMETERS,
-      patternMethod: "reaction",
+      animalType: "leopard",
     };
     const targets = { ...DEFAULT_RANDOM_TARGETS, motionSpeed: true };
     const next = randomizeParameters(base, targets, PALETTES);
     expect(next.motionSpeed).toBe(base.motionSpeed);
-    expect(next.patternMethod).toBe("reaction");
+    expect(next.patternMethods).toEqual(base.patternMethods);
   });
 
   it("同じ乱数シードなら、同じ結果になる", () => {

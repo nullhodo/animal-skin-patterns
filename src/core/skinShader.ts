@@ -83,11 +83,11 @@ interface SkinFrame {
 /** 指定した動物と作り方の模様を描くシェーダーを作る */
 export function createSkinShader(
   p: p5,
-  { animalType, patternMethod }: SketchParameters,
+  { animalType, patternMethods }: SketchParameters,
 ): p5.Shader {
   return p.createShader(
     VERTEX_SOURCE,
-    buildFragmentSource(animalType, patternMethod),
+    buildFragmentSource(animalType, patternMethods[animalType]),
   );
 }
 

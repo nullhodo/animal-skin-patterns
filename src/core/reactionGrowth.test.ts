@@ -10,7 +10,6 @@ import {
 const PARAMETERS: SketchParameters = {
   ...DEFAULT_PARAMETERS,
   animalType: "leopard",
-  patternMethod: "reaction",
 };
 
 describe("getGrowthSignature", () => {

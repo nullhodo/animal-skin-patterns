@@ -9,6 +9,7 @@ import {
 import { SLIDERS } from "../constants/sliders";
 import type {
   AnimalColors,
+  PatternMethod,
   RandomTargetKey,
   RandomTargets,
   SketchConfigFile,
@@ -71,6 +72,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isHexColor = (value: unknown): value is string =>
   typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 
+const isPatternMethod = (value: unknown): value is PatternMethod =>
+  PATTERN_METHODS.some(({ type }) => type === value);
+
 /** 1種類分の配色を読み、欠けている色や不正な色を初期値で補う */
 function parseColors(
   source: unknown,
@@ -126,8 +130,16 @@ export function parseConfigFile(jsonText: string): ParsedConfig {
     );
   }
 
-  for (const { type } of PATTERN_METHODS) {
-    if (source.patternMethod === type) parameters.patternMethod = type;
+  // 動物ごとの指定がない古いファイルは、当時の作り方をすべての動物に使う
+  const methods = isRecord(source.patternMethods)
+    ? source.patternMethods
+    : null;
+  const legacyMethod = isPatternMethod(source.patternMethod)
+    ? source.patternMethod
+    : "direct";
+  for (const { type } of ANIMALS) {
+    const method = methods ? methods[type] : legacyMethod;
+    if (isPatternMethod(method)) parameters.patternMethods[type] = method;
   }
 
   const randomTargets = { ...DEFAULT_RANDOM_TARGETS };

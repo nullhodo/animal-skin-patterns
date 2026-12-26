@@ -125,8 +125,19 @@ export function useParameterEditing(
 
   const selectMethod = useCallback<ParameterEditing["selectMethod"]>(
     (patternMethod) => {
-      if (patternMethod === parametersRef.current.patternMethod) return;
-      commit({ ...parametersRef.current, patternMethod }, true);
+      const current = parametersRef.current;
+      const { animalType, patternMethods } = current;
+      if (patternMethod === patternMethods[animalType]) return;
+      commit(
+        {
+          ...current,
+          patternMethods: {
+            ...patternMethods,
+            [animalType]: patternMethod,
+          },
+        },
+        true,
+      );
     },
     [commit, parametersRef],
   );
